@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - FMS{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[70vh]">
+    <div
+        class="w-full max-w-lg p-8 glass-panel rounded-2xl shadow-2xl border border-slate-700/50 relative overflow-hidden">
+
+        <h2 class="text-3xl font-bold mb-2 text-center text-white">Create Account</h2>
+        <p class="text-slate-400 text-center mb-8">Join the Forensic Management System</p>
+
+        <form method="post" action="" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label for="id_username" class="text-sm font-medium text-slate-300">Username</label>
+                    <input type="text" name="username" id="id_username" required
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-white placeholder-slate-500 transition-all"
+                        placeholder="jdoe">
+                </div>
+                <div class="space-y-2">
+                    <label for="id_email" class="text-sm font-medium text-slate-300">Email</label>
+                    <input type="email" name="email" id="id_email" required
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-white placeholder-slate-500 transition-all"
+                        placeholder="john@example.com">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="id_role" class="text-sm font-medium text-slate-300">Select Role</label>
+                <div class="relative">
+                    <select name="role" id="id_role" required
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-white appearance-none cursor-pointer">
+                        <option value="" disabled selected>Choose a module access level</option>
+                        <option value="administrator">System Administrator</option>
+                        <option value="police_officer">Police Officer</option>
+                        <option value="evidence_collector">Evidence Collector</option>
+                        <option value="lab_analyst">Lab Analyst</option>
+                        <option value="court">Court Official</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                            <path
+                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500">This will determine your dashboard and permissions.</p>
+            </div>
+
+            <div class="space-y-2">
+                <label for="id_password" class="text-sm font-medium text-slate-300">Password</label>
+                <input type="password" name="password" id="id_password" required
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-white placeholder-slate-500 transition-all"
+                    placeholder="••••••••">
+            </div>
+
+            <div class="space-y-2">
+                <label for="id_confirm_password" class="text-sm font-medium text-slate-300">Confirm Password</label>
+                <input type="password" name="confirm_password" id="id_confirm_password" required
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-white placeholder-slate-500 transition-all"
+                    placeholder="••••••••">
+            </div>
+
+            <button type="submit"
+                class="w-full py-3.5 px-4 bg-gradient-to-r from-secondary to-pink-600 hover:from-pink-500 hover:to-secondary text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 transform transition-all duration-300 hover:scale-[1.02] active:scale-95">
+                Create Account
+            </button>
+        </form>
+
+        <div class="mt-8 text-center text-sm text-slate-400">
+            Already have an account?
+            <a href="{% url 'login' %}" class="text-secondary hover:text-pink-400 font-medium transition-colors">Sign
+                In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

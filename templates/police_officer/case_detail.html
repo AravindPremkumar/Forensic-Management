@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}Case Details - {{ case.case_id }} - FMS{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'police_officer:dashboard' %}"
+                class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors border border-slate-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </a>
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-3xl font-bold text-white">{{ case.case_id }}</h1>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium 
+                        {% if case.status == 'OPEN' %}bg-slate-700 text-slate-300
+                        {% elif case.status == 'COLLECTION' %}bg-blue-500/20 text-blue-400
+                        {% elif case.status == 'LAB_ANALYSIS' %}bg-purple-500/20 text-purple-400
+                        {% elif case.status == 'COURT' %}bg-orange-500/20 text-orange-400
+                        {% elif case.status == 'CLOSED' %}bg-emerald-500/20 text-emerald-400
+                        {% endif %}">
+                        {{ case.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-slate-400 mt-1">{{ case.title }}</p>
+            </div>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'police_officer:edit_case' case.case_id %}"
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg border border-slate-700 transition-colors">
+                Edit Case
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Case Information -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="glass-panel p-8 rounded-2xl border border-slate-700/50">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Case Overview
+                </h2>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">FIR Number</p>
+                        <p class="text-white mt-1 text-lg font-mono">{{ case.fir_number|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Case Type</p>
+                        <p class="text-white mt-1 text-lg">{{ case.case_type }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Priority</p>
+                        <div class="mt-1">
+                            {% if case.priority == 'HIGH' %}
+                            <span class="text-red-500 font-bold flex items-center">
+                                <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span> HIGH
+                            </span>
+                            {% elif case.priority == 'MEDIUM' %}
+                            <span class="text-yellow-500 font-bold flex items-center">
+                                <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span> MEDIUM
+                            </span>
+                            {% else %}
+                            <span class="text-blue-500 font-bold flex items-center">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> LOW
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Incident Date</p>
+                        <p class="text-white mt-1">{{ case.date_of_incident|date:"F d, Y H:i"|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Location</p>
+                        <p class="text-white mt-1 truncate" title="{{ case.crime_location }}">{{
+                            case.crime_location|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Assigned Investigator</p>
+                        <p class="text-white mt-1">{{ case.assigned_to.username }}</p>
+                    </div>
+                </div>
+                <div class="pt-8 border-t border-slate-700/50">
+                    <p class="text-sm font-medium text-slate-500 uppercase tracking-wider mb-3">Comprehensive
+                        Description</p>
+                    <div class="prose prose-invert max-w-none">
+                        <p class="text-slate-300 leading-relaxed">{{ case.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- People Involved -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/50">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-3 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        Suspect Information
+                    </h3>
+                    <div class="bg-slate-900/40 rounded-xl p-4 min-h-[100px]">
+                        <p class="text-slate-300 text-sm whitespace-pre-wrap">{{ case.suspect_info|default:"No suspect
+                            information recorded." }}</p>
+                    </div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/50">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-3 text-emerald-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        Victim Information
+                    </h3>
+                    <div class="bg-slate-900/40 rounded-xl p-4 min-h-[100px]">
+                        <p class="text-slate-300 text-sm whitespace-pre-wrap">{{ case.victim_info|default:"No victim
+                            information recorded." }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigation Findings -->
+            <div class="glass-panel p-8 rounded-2xl border border-blue-500/30 bg-blue-500/5">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <svg class="w-5 h-5 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        Investigation Progress & Findings
+                    </h2>
+                </div>
+
+                <div class="space-y-6">
+                    {% if case.investigation_findings %}
+                    <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-6">
+                        <p class="text-slate-200 leading-relaxed whitespace-pre-wrap">{{ case.investigation_findings }}
+                        </p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-6 bg-slate-900/40 rounded-xl border border-dashed border-slate-700">
+                        <p class="text-slate-500 italic text-sm">No specific findings have been recorded for this case
+                            yet.</p>
+                    </div>
+                    {% endif %}
+
+                    <form action="{% url 'police_officer:update_findings' case.case_id %}" method="post"
+                        class="space-y-4">
+                        {% csrf_token %}
+                        <div>
+                            <label for="investigation_findings"
+                                class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">Update
+                                Progress Findings</label>
+                            <textarea name="investigation_findings" id="investigation_findings" rows="4"
+                                class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                                placeholder="Enter latest investigation updates, witness statements, or lead info...">{{ case.investigation_findings|default:'' }}</textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-lg shadow-lg shadow-blue-500/20 transition-all">
+                                Update Findings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lab Reports section -->
+            {% if case.lab_reports.exists %}
+            <div class="glass-panel p-8 rounded-2xl border border-purple-500/30 bg-purple-500/5">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                        </path>
+                    </svg>
+                    Lab Analysis Reports
+                </h2>
+                <div class="space-y-4">
+                    {% for report in case.lab_reports.all %}
+                    <div
+                        class="flex items-center justify-between p-4 bg-slate-900/60 rounded-xl border border-slate-800">
+                        <div>
+                            <p class="text-white font-bold text-sm">Analysis findings by {{ report.analyst.username }}
+                            </p>
+                            <p class="text-xs text-slate-500">{{ report.created_at|date:"M d, Y" }} • Findings: {{
+                                report.findings|truncatechars:50 }}</p>
+                        </div>
+                        <a href="{% url 'police_officer:view_lab_report' report.id %}"
+                            class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-lg transition-colors">
+                            View Report
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Evidence Section (Placeholder for now) -->
+            <div class="glass-panel p-8 rounded-2xl border border-slate-700/50">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <svg class="w-5 h-5 mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                            </path>
+                        </svg>
+                        Collected Evidence
+                    </h2>
+                    <button class="text-sm font-bold text-blue-500 hover:text-blue-400">+ Add Evidence</button>
+                </div>
+                <div class="text-center py-12 border-2 border-dashed border-slate-700 rounded-xl">
+                    <p class="text-slate-500">No evidence items have been recorded for this case yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions/Stats -->
+        <div class="space-y-6">
+            <!-- Case Assignment Section -->
+            <div
+                class="glass-panel p-6 rounded-2xl border {% if case.status == 'OPEN' %}border-blue-500/30 bg-blue-500/5{% else %}border-slate-700/50{% endif %}">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-3 {% if case.status == 'OPEN' %}text-blue-400{% else %}text-slate-400{% endif %}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                    {% if case.status == 'OPEN' %}Assign Collection Team{% else %}Collection Assignment{% endif %}
+                </h3>
+
+                {% if case.status == 'OPEN' or case.status == 'COLLECTION' %}
+                <form action="{% url 'police_officer:assign_case' case.case_id %}" method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="collector_id"
+                            class="text-xs font-medium text-slate-400 uppercase tracking-widest mb-2 block">
+                            {% if case.status == 'COLLECTION' %}Change Collector{% else %}Choose Collector{% endif %}
+                        </label>
+                        <select name="collector_id" id="collector_id" required
+                            class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50">
+                            <option value="" disabled Selected>Select an officer...</option>
+                            {% for collector in collectors %}
+                            <option value="{{ collector.id }}" {% if case.assigned_to == collector %}selected{% endif %}>
+                                {{ collector.username|title }}
+                                {% if case.assigned_to == collector %}(Currently Assigned){% endif %}
+                            </option>
+                            {% empty %}
+                            <option value="" disabled>No collectors available</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit"
+                        class="w-full py-2.5 {% if case.status == 'OPEN' %}bg-blue-600 hover:bg-blue-500{% else %}bg-slate-700 hover:bg-slate-600{% endif %} text-white text-sm font-bold rounded-lg transition-all shadow-lg shadow-blue-500/20"
+                        {% if not collectors %}disabled{% endif %}>
+                        {% if case.status == 'COLLECTION' %}Update Assignment{% else %}Assign to Case{% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+    <p class="text-sm text-slate-400 italic">
+        Case has moved beyond the collection phase (
+        {% if case.status == 'INVESTIGATION' %}
+            Under Investigation
+        {% elif case.status %}
+            {{ case.get_status_display }}
+        {% endif %}
+        ).
+    </p>
+</div>
+
+                {% endif %}
+            </div>
+
+            <div class="glass-panel p-6 rounded-2xl border border-slate-700/50">
+                <h3 class="text-lg font-bold text-white mb-4">Case Timeline</h3>
+                <div
+                    class="space-y-6 relative before:absolute before:inset-0 before:ml-3 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-700 before:to-transparent">
+                    {% for event in case.timeline_events.all %}
+                    <div class="relative flex items-center justify-between md:justify-start">
+                        <div
+                            class="flex items-center justify-center w-6 h-6 rounded-full border border-slate-900 bg-slate-800 text-blue-500 shadow shrink-0 order-1">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 12 12">
+                                <path
+                                    d="M10.28 2.28L3.989 8.575 1.695 6.28A1 1 0 00.28 7.695l3 3a1 1 0 001.414 0l7-7A1 1 0 0010.28 2.28z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="w-[calc(100%-2.5rem)] ml-4">
+                            <div class="text-white font-bold text-xs uppercase tracking-wider text-blue-400">{{
+                                event.event_type }}</div>
+                            <div class="text-slate-200 text-sm mt-0.5">{{ event.description }}</div>
+                            <time class="text-[10px] text-slate-500 block mt-1">{{ event.timestamp|timesince }} ago by
+                                {{ event.user.username }}</time>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 text-slate-500 italic text-sm">No events recorded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 rounded-2xl border border-slate-700/50">
+                <h3 class="text-lg font-bold text-white mb-4">Related Personnel</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500 font-bold">
+                            {{ case.created_by.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">{{ case.created_by.username }}</p>
+                            <p class="text-xs text-slate-500">Case Creator</p>
+                        </div>
+                    </div>
+                    {% if case.assigned_to and case.assigned_to != case.created_by %}
+                    <div class="flex items-center space-x-3 pt-4 border-t border-slate-700/50">
+                        <div
+                            class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-500 font-bold">
+                            {{ case.assigned_to.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">{{ case.assigned_to.username }}</p>
+                            <p class="text-xs text-slate-500">
+                                {% if case.status == 'COLLECTION' %}
+                                Evidence Collector
+                                {% else %}
+                                Assigned Investigator
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

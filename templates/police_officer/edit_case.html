@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Case - {{ case.case_id }} - FMS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Edit Case Details</h1>
+            <p class="text-blue-200 mt-1">Updating information for {{ case.case_id }}</p>
+        </div>
+        <a href="{% url 'police_officer:case_detail' case.case_id %}"
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg border border-slate-700 transition-all flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Case
+        </a>
+    </div>
+
+    <div class="glass-panel p-8 rounded-2xl shadow-2xl border border-slate-700/50">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="space-y-2">
+                <label for="title" class="text-sm font-medium text-slate-300">Case Title</label>
+                <input type="text" name="title" id="title" required value="{{ case.title }}"
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="fir_number" class="text-sm font-medium text-slate-300">FIR Number</label>
+                    <input type="text" name="fir_number" id="fir_number" value="{{ case.fir_number|default:'' }}"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">
+                </div>
+                <div class="space-y-2">
+                    <label for="case_type" class="text-sm font-medium text-slate-300">Case Type</label>
+                    <input type="text" name="case_type" id="case_type" required value="{{ case.case_type }}"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="crime_location" class="text-sm font-medium text-slate-300">Crime Location</label>
+                    <input type="text" name="crime_location" id="crime_location"
+                        value="{{ case.crime_location|default:'' }}"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">
+                </div>
+                <div class="space-y-2">
+                    <label for="date_of_incident" class="text-sm font-medium text-slate-300">Date of Incident</label>
+                    <input type="datetime-local" name="date_of_incident" id="date_of_incident"
+                        value="{{ case.date_of_incident|date:'Y-m-d\TH:i' }}"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white transition-all">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="priority" class="text-sm font-medium text-slate-300">Priority Level</label>
+                <select name="priority" id="priority" required
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white appearance-none cursor-pointer">
+                    <option value="LOW" {% if case.priority == 'LOW' %}selected{% endif %}>Low Priority</option>
+                    <option value="MEDIUM" {% if case.priority == 'MEDIUM' %}selected{% endif %}>Medium Priority</option>
+                    <option value="HIGH" {% if case.priority == 'HIGH' %}selected{% endif %}>High Priority</option>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label for="description" class="text-sm font-medium text-slate-300">Brief Description</label>
+                <textarea name="description" id="description" rows="4" required
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">{{ case.description }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="victim_info" class="text-sm font-medium text-slate-300">Victim Information</label>
+                    <textarea name="victim_info" id="victim_info" rows="3"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">{{ case.victim_info|default:'' }}</textarea>
+                </div>
+                <div class="space-y-2">
+                    <label for="suspect_info" class="text-sm font-medium text-slate-300">Suspect Information</label>
+                    <textarea name="suspect_info" id="suspect_info" rows="3"
+                        class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">{{ case.suspect_info|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="investigation_findings" class="text-sm font-medium text-slate-300">Investigation Findings
+                    (Update Progress)</label>
+                <textarea name="investigation_findings" id="investigation_findings" rows="4"
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 text-white placeholder-slate-500 transition-all">{{ case.investigation_findings|default:'' }}</textarea>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit"
+                    class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transform transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                        </path>
+                    </svg>
+                    Update Case Information
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Dashboard - FMS{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Administrator Dashboard</h1>
+            <p class="text-slate-400 mt-1">System Overview and User Management</p>
+        </div>
+
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="{% url 'administrator:manage_users' %}"
+            class="glass-panel p-6 rounded-2xl border-t-4 border-primary hover:bg-slate-800/50 transition-colors block">
+            <h3 class="text-slate-400 text-sm font-medium">Total Users</h3>
+            <p class="text-3xl font-bold text-white mt-2">{{ total_users }}</p>
+            <span class="text-slate-500 text-xs flex items-center mt-2">
+                Click to manage users
+            </span>
+        </a>
+        <a href="{% url 'administrator:monitor_cases' %}"
+            class="glass-panel p-6 rounded-2xl border-t-4 border-secondary hover:bg-slate-800/50 transition-colors block">
+            <h3 class="text-slate-400 text-sm font-medium">Active Cases</h3>
+            <p class="text-3xl font-bold text-white mt-2">{{ active_cases }}</p>
+            <span class="text-slate-500 text-xs mt-2">Click to monitor progress</span>
+        </a>
+        <div class="glass-panel p-6 rounded-2xl border-t-4 border-blue-500">
+            <h3 class="text-slate-400 text-sm font-medium">System Logs</h3>
+            <p class="text-3xl font-bold text-white mt-2">1.2k</p>
+            <span class="text-xs text-blue-400 mt-2">Events recorded today</span>
+        </div>
+        <div class="glass-panel p-6 rounded-2xl border-t-4 border-emerald-500">
+            <h3 class="text-slate-400 text-sm font-medium">Server Status</h3>
+            <p class="text-3xl font-bold text-emerald-400 mt-2">Online</p>
+            <span class="text-xs text-slate-500 mt-2">Uptime: 99.9%</span>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-6">Recent System Activity</h2>
+            <div class="space-y-4">
+                {% for log in recent_logs %}
+                <div
+                    class="flex items-center justify-between p-4 bg-slate-800/50 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                            {% if log.action == 'REGISTER' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
+                                </path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="text-white font-medium">{{ log.action|title }}</p>
+                            <p class="text-slate-400 text-sm">{{ log.description }}</p>
+                        </div>
+                    </div>
+                    <span class="text-slate-500 text-sm whitespace-nowrap">{{ log.timestamp|timesince }} ago</span>
+                </div>
+                {% empty %}
+                <div class="text-center text-slate-500 py-4">No recent activity detected.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-6">Quick Actions</h2>
+            <div class="space-y-3">
+                <a href="{% url 'administrator:manage_users' %}"
+                    class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-left rounded-xl transition-all flex items-center justify-between group">
+                    <span class="text-slate-300 group-hover:text-white">Manage Users</span>
+                    <svg class="w-5 h-5 text-slate-500 group-hover:text-white" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+                <a href="{% url 'administrator:view_audit_logs' %}"
+                    class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-left rounded-xl transition-all flex items-center justify-between group">
+                    <span class="text-slate-300 group-hover:text-white">Audit Logs</span>
+                    <svg class="w-5 h-5 text-slate-500 group-hover:text-white" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+                <button
+                    class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-left rounded-xl transition-all flex items-center justify-between group">
+                    <span class="text-slate-300 group-hover:text-white">Backup Data</span>
+                    <svg class="w-5 h-5 text-slate-500 group-hover:text-white" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

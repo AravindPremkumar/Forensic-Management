@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Crime Scenes - FMS{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Pending Crime Scenes</h1>
+            <p class="text-amber-200 mt-1">Cases requiring evidence collection</p>
+        </div>
+        <a href="{% url 'evidence_collector:dashboard' %}" class="text-slate-400 hover:text-white transition-colors">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6">
+        {% for case in cases %}
+        <div
+            class="glass-panel rounded-2xl overflow-hidden border border-slate-700/50 hover:border-amber-500/50 transition-all group">
+            <div class="p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                            <span
+                                class="px-2 py-1 bg-amber-500/10 text-amber-500 text-xs font-bold rounded uppercase tracking-wider">
+                                {{ case.priority }} Priority
+                            </span>
+                            <span class="text-slate-500 text-sm font-mono">#{{ case.case_id }}</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">{{
+                            case.title }}</h2>
+                        <div class="flex items-center text-slate-400 text-sm space-x-4">
+                            <span class="flex items-center">
+                                <span class="mr-1.5">📍</span> {{ case.crime_location|default:"Location not specified"
+                                }}
+                            </span>
+                            <span class="flex items-center">
+                                <span class="mr-1.5">📅</span> {{ case.date_of_incident|date:"M d, Y"|default:"Date not
+                                set" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right hidden md:block mr-4">
+                            <p class="text-xs text-slate-500 uppercase font-bold">Assigned to</p>
+                            <p class="text-sm text-slate-300">{{
+                                case.assigned_to.get_full_name|default:case.assigned_to.username }}</p>
+                        </div>
+                        <a href="{% url 'evidence_collector:collect_evidence' case.id %}"
+                            class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold shadow-lg shadow-amber-500/20 transition-all transform hover:-translate-y-1">
+                            Visit Scene & Collect
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-700/50">
+                    <p class="text-slate-400 text-sm line-clamp-2 italic">
+                        "{{ case.description|truncatewords:30 }}"
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="glass-panel rounded-2xl p-12 text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-800 rounded-full mb-4">
+                <span class="text-4xl">📁</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">No pending scenes</h3>
+            <p class="text-slate-400 mt-2">All assigned cases have had their initial collection completed.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

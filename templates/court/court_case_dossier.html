@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Court Dossier - {{ case.case_id }}</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            color: #000;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        @page {
+            size: A4;
+            margin: 2cm;
+
+            @top-center {
+                content: "OFFICIAL JUDICIAL RECORD - CONFIDENTIAL";
+                font-family: 'Helvetica', sans-serif;
+                font-size: 8pt;
+                color: #666;
+            }
+
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'Helvetica', sans-serif;
+                font-size: 8pt;
+            }
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header h2 {
+            font-size: 16px;
+            margin: 10px 0 0;
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        .case-info {
+            width: 100%;
+            margin-bottom: 40px;
+            border: 1px solid #000;
+        }
+
+        .case-info td {
+            padding: 10px;
+            border: 1px solid #000;
+            vertical-align: top;
+        }
+
+        .label {
+            font-weight: bold;
+            background-color: #f0f0f0;
+            width: 25%;
+        }
+
+        .section-header {
+            font-family: 'Helvetica', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+        }
+
+        .evidence-item {
+            margin-bottom: 20px;
+            break-inside: avoid;
+        }
+
+        .report-box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            background-color: #fcfcfc;
+            margin-bottom: 20px;
+        }
+
+        .report-meta {
+            font-size: 10pt;
+            color: #666;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+        }
+
+        .finding {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .footer-stamp {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 10pt;
+            color: #666;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Forensic Case Dossier</h1>
+        <h2>Presented for Judicial Proceedings</h2>
+    </div>
+
+    <table class="case-info">
+        <tr>
+            <td class="label">Case ID</td>
+            <td><strong>{{ case.case_id }}</strong></td>
+            <td class="label">Filing Date</td>
+            <td>{{ case.created_at|date:"F d, Y" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Title</td>
+            <td colspan="3">{{ case.title }}</td>
+        </tr>
+        <tr>
+            <td class="label">Type</td>
+            <td>{{ case.case_type }}</td>
+            <td class="label">Statute</td>
+            <td>{{ case.fir_number|default:"N/A" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Incident Location</td>
+            <td colspan="3">{{ case.crime_location|default:"Not specified" }}</td>
+        </tr>
+    </table>
+
+    <div class="section-header">I. Case Summary</div>
+    <p>{{ case.description }}</p>
+
+    <div class="section-header">II. Party Information</div>
+    <p><strong>Victim(s):</strong><br> {{ case.victim_info|default:"No victim information recorded."|linebreaksbr }}</p>
+    <p><strong>Suspect(s):</strong><br> {{ case.suspect_info|default:"No suspect information recorded."|linebreaksbr }}
+    </p>
+
+    <div class="section-header">III. Forensic Evidence & Analysis Findings</div>
+    {% if lab_reports %}
+    {% for report in lab_reports %}
+    <div class="evidence-item">
+        <div class="report-box">
+            <div class="report-meta">
+                <strong>Evidence Item:</strong> {{ report.evidence.title }} ({{ report.evidence.evidence_type }})<br>
+                <strong>Analysis Date:</strong> {{ report.created_at|date:"F d, Y H:i" }} | <strong>Analyst:</strong> {{
+                report.analyst.get_full_name|default:report.analyst.username }}
+            </div>
+
+            <p><strong>Technical Analysis:</strong><br>
+                {{ report.result_details }}</p>
+
+            <p><strong>Conclusion:</strong><br>
+                {{ report.conclusion }}</p>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>No forensic analysis reports have been filed for this case to date.</p>
+    {% endif %}
+
+    <div class="section-header">IV. Investigator Findings</div>
+    <p>{{ case.investigation_findings|default:"No additional investigation notes."|linebreaks }}</p>
+
+    <div class="footer-stamp">
+        Generated by FMS System for Court Use Only<br>
+        Extracted on {% now "F d, Y at H:i" %} by {{ generated_by.username }}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - FMS{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">User Management</h1>
+            <p class="text-slate-400 mt-1">View and manage system access for all users.</p>
+        </div>
+        <a href="{% url 'administrator:dashboard' %}"
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg border border-slate-700 transition-colors flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700/50">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-800/50 border-b border-slate-700">
+                    <th class="px-6 py-4 text-sm font-semibold text-slate-300">User</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-slate-300">Role</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-slate-300">Status</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-slate-300">Joined</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-slate-300 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700/50">
+                {% for u in users %}
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
+                                {{ u.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <p class="text-white font-medium">{{ u.username }}</p>
+                                <p class="text-slate-400 text-xs">{{ u.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% for group in u.groups.all %}
+                        <span class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-xs font-medium">
+                            {{ group.name|title }}
+                        </span>
+                        {% empty %}
+                        <span class="text-slate-500 text-xs italic">No Role Assigned</span>
+                        {% endfor %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if u.is_active %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-500">
+                            <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-500"></span>
+                            Active
+                        </span>
+                        {% else %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-500">
+                            <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-red-500"></span>
+                            Inactive
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-400">
+                        {{ u.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <form action="{% url 'administrator:toggle_user_status' u.id %}" method="post" class="inline">
+                            {% csrf_token %}
+                            {% if u.is_active %}
+                            <button type="submit"
+                                class="px-4 py-2 text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
+                                onclick="return confirm('Are you sure you want to deactivate this user?')">
+                                Deactivate
+                            </button>
+                            {% else %}
+                            <button type="submit"
+                                class="px-4 py-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 rounded-lg transition-all">
+                                Activate
+                            </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-slate-500 italic">
+                        No other users found in the system.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Forensic Management System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366f1', // Indigo 500
+                        secondary: '#ec4899', // Pink 500
+                        dark: '#0f172a', // Slate 900
+                        'dark-surface': '#1e293b', // Slate 800
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0f172a;
+            /* Slate 900 */
+            color: #f8fafc;
+            /* Slate 50 */
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body
+    class="min-h-screen flex flex-col antialiased bg-slate-900 text-slate-100 selection:bg-primary selection:text-white">
+
+    <!-- Navigation (Optional, simple header) -->
+    <nav
+        class="w-full h-16 glass-panel fixed top-0 left-0 z-50 flex items-center justify-between px-6 border-b border-slate-700/50">
+        <a href="{% url 'index' %}"
+            class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary hover:opacity-80 transition-opacity">
+            FMS
+        </a>
+        <div class="flex items-center space-x-4">
+            {% block nav_items %}
+            {% if user.is_authenticated %}
+            <div class="hidden md:flex items-center space-x-6 mr-6 border-r border-slate-700/50 pr-6">
+                {% if user.groups.all.0.name == 'police_officer' %}
+                <a href="{% url 'police_officer:dashboard' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-primary transition-colors">Officer
+                    Dashboard</a>
+                <a href="{% url 'police_officer:register_case' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-primary transition-colors">Register Case</a>
+                {% elif user.groups.all.0.name == 'evidence_collector' %}
+                <a href="{% url 'evidence_collector:dashboard' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-amber-500 transition-colors">Collector
+                    Dashboard</a>
+                <a href="{% url 'evidence_collector:case_list' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-amber-500 transition-colors">Crime Scenes</a>
+                {% elif user.groups.all.0.name == 'lab_analyst' %}
+                <a href="{% url 'lab_analyst:dashboard' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-indigo-400 transition-colors">Lab Dashboard</a>
+                {% elif user.groups.all.0.name == 'court' %}
+                <a href="{% url 'court:dashboard' %}"
+                    class="text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors">Court
+                    Dashboard</a>
+                {% endif %}
+            </div>
+            <div class="flex items-center space-x-3">
+                <span
+                    class="text-sm font-medium text-slate-400 bg-slate-800/50 px-3 py-1 rounded-full border border-slate-700/50">
+                    {{ user.username }} <span class="text-xs text-slate-500 ml-1">({{ user.groups.all.0.name|default:"No
+                        Role" }})</span>
+                </span>
+                <button onclick="openLogoutModal()"
+                    class="px-4 py-2 text-sm font-medium text-white bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 rounded-lg transition-all">
+                    Logout
+                </button>
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}"
+                class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">Login</a>
+            <a href="{% url 'register' %}"
+                class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/80 rounded-lg transition-colors shadow-lg shadow-primary/20">Register</a>
+            {% endif %}
+            {% endblock %}
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Background accents -->
+        <div
+            class="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-secondary/20 rounded-full blur-3xl pointer-events-none">
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto">
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div
+                    class="p-4 rounded-lg glass-panel border-l-4 {% if message.tags == 'error' %}border-red-500 text-red-200 bg-red-900/20{% else %}border-emerald-500 text-emerald-200 bg-emerald-900/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-6 text-center text-slate-500 text-sm border-t border-slate-800 glass-panel">
+        &copy; 2024 Forensic Management System | Secure & Efficient
+    </footer>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="glass-panel p-8 rounded-2xl max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300"
+            id="logoutModalContent">
+            <div class="text-center">
+                <div
+                    class="w-16 h-16 bg-red-500/20 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Confirm Logout</h3>
+                <p class="text-slate-400 mb-6">Are you sure you want to end your session?</p>
+                <div class="flex space-x-3 justify-center">
+                    <button onclick="closeLogoutModal()"
+                        class="px-5 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <a href="{% url 'logout' %}"
+                        class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-bold shadow-lg shadow-red-500/30 transition-all hover:scale-105">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            const content = document.getElementById('logoutModalContent');
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            const content = document.getElementById('logoutModalContent');
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Close on click outside
+        document.getElementById('logoutModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeLogoutModal();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

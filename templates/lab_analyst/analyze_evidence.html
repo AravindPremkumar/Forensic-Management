@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyze Evidence - {{ evidence.title }} - FMS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Lab Analysis</h1>
+            <p class="text-cyan-200 mt-1">Processing Sample: {{ evidence.title }}</p>
+        </div>
+        <a href="{% url 'lab_analyst:dashboard' %}" class="text-slate-400 hover:text-white transition-colors">
+            &larr; Cancel & Return
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sample Details Sidebar -->
+        <div class="space-y-6">
+            <div class="glass-panel p-6 rounded-2xl border border-cyan-500/30">
+                <h3 class="text-xs font-bold text-cyan-400 uppercase tracking-widest mb-4">Sample Data</h3>
+
+                {% if evidence.image %}
+                <div class="mb-4 rounded-xl overflow-hidden border border-slate-700">
+                    <img src="{{ evidence.image.url }}" alt="Evidence Image" class="w-full h-48 object-cover">
+                </div>
+                {% endif %}
+
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <p class="text-slate-500">Case ID</p>
+                        <p class="text-white font-mono">{{ evidence.case.case_id }}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500">Evidence Type</p>
+                        <p class="text-white">{{ evidence.evidence_type }}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500">Collected By</p>
+                        <p class="text-white">{{ evidence.collector.username }}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500">Description</p>
+                        <p class="text-slate-300 text-xs leading-relaxed">{{ evidence.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 rounded-2xl border border-dashed border-slate-700">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Protocol</h3>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    Ensure standard operating procedures (SOP) for <span class="text-cyan-400">{{ evidence.evidence_type
+                        }}</span> analysis are followed.
+                    Maintain sterility and document all findings.
+                </p>
+            </div>
+        </div>
+
+        <!-- Analysis Form -->
+        <div class="lg:col-span-2">
+            <div class="glass-panel rounded-2xl overflow-hidden">
+                <div class="p-8">
+                    <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                        <span class="mr-3 p-2 bg-cyan-500/20 rounded-lg text-cyan-500">🔬</span>
+                        Detailed Analysis Report
+                    </h2>
+
+                    <form method="POST" class="space-y-6">
+                        {% csrf_token %}
+
+                        <div class="space-y-2">
+                            <label for="result_details" class="text-sm font-medium text-slate-400">Technical Analysis
+                                Details</label>
+                            <textarea name="result_details" id="result_details" rows="6" required
+                                placeholder="Enter raw data, chemical composition, DNA markers, or technical observations..."
+                                class="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all outline-none font-mono text-sm"></textarea>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="findings" class="text-sm font-medium text-slate-400">Key Findings</label>
+                            <textarea name="findings" id="findings" rows="4" required
+                                placeholder="Summarize the significant discoveries from the analysis..."
+                                class="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all outline-none"></textarea>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="conclusion" class="text-sm font-medium text-slate-400">Conclusion</label>
+                            <textarea name="conclusion" id="conclusion" rows="3" required
+                                placeholder="Final determination (e.g., Match confirmed, Negative for substances, Inconclusive)..."
+                                class="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all outline-none"></textarea>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-700/50 flex items-center justify-between">
+                            <p class="text-xs text-slate-500">By submitting, you certify these results are accurate.</p>
+                            <button type="submit"
+                                class="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl shadow-lg shadow-cyan-500/20 transition-all transform hover:-translate-y-1">
+                                Complete & Generate Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

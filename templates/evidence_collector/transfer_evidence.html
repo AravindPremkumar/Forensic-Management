@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Transfer Evidence - FMS{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Transfer to Lab</h1>
+            <p class="text-amber-200 mt-1">Select evidence items to digitally transfer chain of custody</p>
+        </div>
+        <a href="{% url 'evidence_collector:dashboard' %}" class="text-slate-400 hover:text-white transition-colors">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <form method="POST" id="transferForm" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="glass-panel overflow-hidden rounded-2xl border border-slate-700/50">
+            {% if evidence_list %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="bg-slate-800/50 text-slate-400 text-sm uppercase tracking-wider border-b border-slate-700">
+                            <th class="p-4 w-12 text-center">
+                                <input type="checkbox" id="selectAll"
+                                    class="rounded border-slate-600 bg-slate-700 text-amber-600 focus:ring-amber-500">
+                            </th>
+                            <th class="p-4">Evidence Details</th>
+                            <th class="p-4">Case info</th>
+                            <th class="p-4">Type</th>
+                            <th class="p-4">Collected At</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50">
+                        {% for item in evidence_list %}
+                        <tr class="hover:bg-slate-800/30 transition-colors">
+                            <td class="p-4 text-center">
+                                <input type="checkbox" name="evidence_ids" value="{{ item.id }}"
+                                    class="evidence-checkbox rounded border-slate-600 bg-slate-700 text-amber-600 focus:ring-amber-500">
+                            </td>
+                            <td class="p-4">
+                                <div class="flex items-center space-x-3">
+                                    {% if item.image %}
+                                    <div class="w-10 h-10 rounded-lg bg-cover bg-center border border-slate-600"
+                                        style="background-image: url('{{ item.image.url }}')"></div>
+                                    {% else %}
+                                    <div
+                                        class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-slate-500 border border-slate-700">
+                                        <span class="text-lg">📦</span>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <p class="font-bold text-white">{{ item.title }}</p>
+                                        <p class="text-xs text-slate-500">{{ item.description|truncatechars:30 }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-4">
+                                <span
+                                    class="bg-slate-800 text-slate-300 font-mono text-xs px-2 py-1 rounded border border-slate-700">
+                                    {{ item.case.case_id }}
+                                </span>
+                            </td>
+                            <td class="p-4 text-slate-300 text-sm">{{ item.evidence_type }}</td>
+                            <td class="p-4 text-slate-500 text-sm">{{ item.collected_at|date:"M d, H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-6 bg-slate-900/40 border-t border-slate-800 flex justify-between items-center">
+                <p class="text-slate-400 text-sm" id="selectionCount">0 items selected</p>
+                <button type="submit" id="submitBtn" disabled
+                    class="px-6 py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-slate-700 disabled:cursor-not-allowed disabled:text-slate-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20 disabled:shadow-none flex items-center">
+                    <span class="mr-2">🔄</span> Transfer Selected to Lab
+                </button>
+            </div>
+            {% else %}
+            <div class="p-12 text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-slate-800 rounded-full mb-4">
+                    <span class="text-3xl">✅</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">All Clear</h3>
+                <p class="text-slate-400">You have no evidence items pending transfer.</p>
+                <div class="mt-6">
+                    <a href="{% url 'evidence_collector:dashboard' %}"
+                        class="text-amber-500 hover:text-amber-400 font-medium">Return to Dashboard</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectAll = document.getElementById('selectAll');
+        const checkboxes = document.querySelectorAll('.evidence-checkbox');
+        const submitBtn = document.getElementById('submitBtn');
+        const selectionCount = document.getElementById('selectionCount');
+
+        function updateState() {
+            const checked = document.querySelectorAll('.evidence-checkbox:checked');
+            const count = checked.length;
+
+            if (selectionCount) {
+                selectionCount.textContent = `${count} item${count !== 1 ? 's' : ''} selected`;
+            }
+
+            if (submitBtn) {
+                if (count > 0) {
+                    submitBtn.removeAttribute('disabled');
+                    submitBtn.classList.remove('opacity-50');
+                } else {
+                    submitBtn.setAttribute('disabled', 'disabled');
+                    submitBtn.classList.add('opacity-50');
+                }
+            }
+        }
+
+        if (selectAll) {
+            selectAll.addEventListener('change', function () {
+                checkboxes.forEach(cb => {
+                    cb.checked = selectAll.checked;
+                });
+                updateState();
+            });
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function () {
+                updateState();
+                if (selectAll) {
+                    selectAll.checked = [...checkboxes].every(c => c.checked);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
